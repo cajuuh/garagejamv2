@@ -7,7 +7,12 @@ import { useColorScheme } from 'nativewind';
 import { useEffect, useState } from 'react';
 import { Appearance, Platform, View } from 'react-native'; // Added Appearance
 import { MD3DarkTheme, MD3LightTheme, PaperProvider } from 'react-native-paper';
-import 'react-native-reanimated';
+import { configureReanimatedLogger, ReanimatedLogLevel } from 'react-native-reanimated';
+
+configureReanimatedLogger({
+  level: ReanimatedLogLevel.warn,
+  strict: false,
+});
 import 'react-native-url-polyfill/auto';
 import '../global.css';
 

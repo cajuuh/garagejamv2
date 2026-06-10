@@ -9,7 +9,7 @@ import { useColorScheme } from 'nativewind';
 
 export default function TabLayout() {
   const { colorScheme } = useColorScheme();
-  const theme = colorScheme ?? 'light';
+  const theme = colorScheme === 'dark' ? 'dark' : 'light';
 
   return (
     <Tabs

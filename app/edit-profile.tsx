@@ -129,14 +129,31 @@ export default function EditProfileScreen() {
     const uploadAvatar = async (userId: string, uri: string) => {
         const response = await fetch(uri);
         const arrayBuffer = await response.arrayBuffer();
-        const fileExt = uri.split('.').pop()?.toLowerCase() ?? 'jpg';
+        
+        const contentType = response.headers.get('content-type');
+        let fileExt = 'jpg';
+        if (contentType && contentType.startsWith('image/')) {
+            fileExt = contentType.split('/').pop() || 'jpg';
+            if (fileExt === 'jpeg') fileExt = 'jpg';
+        } else {
+            const parts = uri.split('.');
+            if (parts.length > 1) {
+                const ext = parts.pop()?.toLowerCase() ?? 'jpg';
+                const cleanExt = ext.split('?')[0].split('/')[0];
+                if (['jpg', 'jpeg', 'png', 'gif', 'webp', 'heic'].includes(cleanExt)) {
+                    fileExt = cleanExt === 'jpeg' ? 'jpg' : cleanExt;
+                }
+            }
+        }
+        
         const fileName = `${userId}/${Date.now()}.${fileExt}`;
         const filePath = `${fileName}`;
+        const uploadContentType = fileExt === 'jpg' ? 'image/jpeg' : `image/${fileExt}`;
 
         const { error: uploadError } = await supabase.storage
             .from('avatars')
             .upload(filePath, arrayBuffer, {
-                contentType: `image/${fileExt}`,
+                contentType: uploadContentType,
                 upsert: true,
             });
 
@@ -149,14 +166,31 @@ export default function EditProfileScreen() {
     const uploadAudio = async (userId: string, uri: string) => {
         const response = await fetch(uri);
         const arrayBuffer = await response.arrayBuffer();
-        const fileExt = uri.split('.').pop()?.toLowerCase() ?? 'mp3';
+        
+        const contentType = response.headers.get('content-type');
+        let fileExt = 'mp3';
+        if (contentType && contentType.startsWith('audio/')) {
+            fileExt = contentType.split('/').pop() || 'mp3';
+            if (fileExt === 'mpeg') fileExt = 'mp3';
+        } else {
+            const parts = uri.split('.');
+            if (parts.length > 1) {
+                const ext = parts.pop()?.toLowerCase() ?? 'mp3';
+                const cleanExt = ext.split('?')[0].split('/')[0];
+                if (['mp3', 'wav', 'm4a', 'aac', 'ogg', 'caf'].includes(cleanExt)) {
+                    fileExt = cleanExt === 'mpeg' ? 'mp3' : cleanExt;
+                }
+            }
+        }
+        
         const fileName = `${userId}/${Date.now()}_intro.${fileExt}`;
         const filePath = `${fileName}`;
+        const uploadContentType = fileExt === 'mp3' ? 'audio/mpeg' : `audio/${fileExt}`;
 
         const { error: uploadError } = await supabase.storage
             .from('intros')
             .upload(filePath, arrayBuffer, {
-                contentType: `audio/${fileExt}`,
+                contentType: uploadContentType,
                 upsert: true,
             });
 

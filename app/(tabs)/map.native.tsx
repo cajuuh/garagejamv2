@@ -19,6 +19,63 @@ type MapProfile = {
     longitude: number;
 };
 
+function ProfileMarker({
+    profile,
+    isCurrentUser,
+    onPressCallout,
+}: {
+    profile: MapProfile;
+    isCurrentUser: boolean;
+    onPressCallout: () => void;
+}) {
+    const [tracksViewChanges, setTracksViewChanges] = useState(true);
+
+    useEffect(() => {
+        setTracksViewChanges(true);
+        const timer = setTimeout(() => {
+            setTracksViewChanges(false);
+        }, 5000); // 5-second fallback timer
+        return () => clearTimeout(timer);
+    }, [profile.avatar_url]);
+
+    const handleImageLoad = () => {
+        // Stop tracking changes once the image is fully loaded
+        setTimeout(() => {
+            setTracksViewChanges(false);
+        }, 100);
+    };
+
+    return (
+        <Marker
+            coordinate={{
+                latitude: profile.latitude,
+                longitude: profile.longitude,
+            }}
+            tracksViewChanges={tracksViewChanges}
+        >
+            <MapPin 
+                avatarUrl={profile.avatar_url} 
+                isCurrentUser={isCurrentUser} 
+                onImageLoad={handleImageLoad}
+            />
+
+            <Callout tooltip onPress={onPressCallout}>
+                <View className="bg-white dark:bg-neutral-900 p-3 rounded-xl border border-gray-200 dark:border-neutral-700 w-48 items-center mb-2">
+                    <Text className="font-bold text-gray-900 dark:text-white text-base mb-1">
+                        {profile.full_name || profile.username}
+                    </Text>
+                    <Text className="text-gray-500 dark:text-gray-400 text-xs mb-2">
+                        {profile.skills || 'Musician'}
+                    </Text>
+                    <View className="bg-black dark:bg-white px-3 py-1 rounded-full">
+                        <Text className="text-white dark:text-black text-xs font-bold">View Profile</Text>
+                    </View>
+                </View>
+            </Callout>
+        </Marker>
+    );
+}
+
 export default function MapScreen() {
     const { colorScheme } = useColorScheme();
     const router = useRouter();
@@ -26,6 +83,7 @@ export default function MapScreen() {
     const [location, setLocation] = useState<Location.LocationObject | null>(null);
     const [profiles, setProfiles] = useState<MapProfile[]>([]);
     const [loading, setLoading] = useState(true);
+    const [isMapReady, setIsMapReady] = useState(false);
 
     useEffect(() => {
         (async () => {
@@ -147,32 +205,16 @@ export default function MapScreen() {
                     longitudeDelta: 0.0421,
                 }}
                 userInterfaceStyle={colorScheme === 'dark' ? 'dark' : 'light'}
+                onMapReady={() => setIsMapReady(true)}
             >
-                {profiles.map((profile) => (
-                    <Marker
-                        key={profile.id}
-                        coordinate={{
-                            latitude: profile.latitude,
-                            longitude: profile.longitude,
-                        }}
-                    >
-                        <MapPin avatarUrl={profile.avatar_url} isCurrentUser={profile.id === session?.user.id} />
-
-                        <Callout tooltip onPress={() => router.push({ pathname: '/user/[id]' as any, params: { id: profile.id } })}>
-                            <View className="bg-white dark:bg-neutral-900 p-3 rounded-xl border border-gray-200 dark:border-neutral-700 w-48 items-center mb-2">
-                                <Text className="font-bold text-gray-900 dark:text-white text-base mb-1">
-                                    {profile.full_name || profile.username}
-                                </Text>
-                                <Text className="text-gray-500 dark:text-gray-400 text-xs mb-2">
-                                    {profile.skills || 'Musician'}
-                                </Text>
-                                <View className="bg-black dark:bg-white px-3 py-1 rounded-full">
-                                    <Text className="text-white dark:text-black text-xs font-bold">View Profile</Text>
-                                </View>
-                            </View>
-                        </Callout>
-                    </Marker>
-                ))}
+                {isMapReady ? profiles.map((profile) => (
+                    <ProfileMarker
+                        key={`${profile.id}-${profile.avatar_url}`}
+                        profile={profile}
+                        isCurrentUser={profile.id === session?.user.id}
+                        onPressCallout={() => router.push({ pathname: '/user/[id]' as any, params: { id: profile.id } })}
+                    />
+                )) : null}
             </MapView>
 
             <TouchableOpacity

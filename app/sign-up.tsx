@@ -35,14 +35,31 @@ export default function SignUpScreen() {
     const uploadAvatar = async (userId: string, uri: string) => {
         const response = await fetch(uri);
         const arrayBuffer = await response.arrayBuffer();
-        const fileExt = uri.split('.').pop()?.toLowerCase() ?? 'jpg';
+        
+        const contentType = response.headers.get('content-type');
+        let fileExt = 'jpg';
+        if (contentType && contentType.startsWith('image/')) {
+            fileExt = contentType.split('/').pop() || 'jpg';
+            if (fileExt === 'jpeg') fileExt = 'jpg';
+        } else {
+            const parts = uri.split('.');
+            if (parts.length > 1) {
+                const ext = parts.pop()?.toLowerCase() ?? 'jpg';
+                const cleanExt = ext.split('?')[0].split('/')[0];
+                if (['jpg', 'jpeg', 'png', 'gif', 'webp', 'heic'].includes(cleanExt)) {
+                    fileExt = cleanExt === 'jpeg' ? 'jpg' : cleanExt;
+                }
+            }
+        }
+        
         const fileName = `${userId}/${Date.now()}.${fileExt}`;
         const filePath = `${fileName}`;
+        const uploadContentType = fileExt === 'jpg' ? 'image/jpeg' : `image/${fileExt}`;
 
         const { error: uploadError } = await supabase.storage
             .from('avatars')
             .upload(filePath, arrayBuffer, {
-                contentType: `image/${fileExt}`,
+                contentType: uploadContentType,
                 upsert: true,
             });
 
