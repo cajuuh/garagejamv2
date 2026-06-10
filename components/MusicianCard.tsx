@@ -60,6 +60,9 @@ export default function MusicianCard({ profile }: { profile: MusicianProfile }) 
                     className="w-24 h-24 rounded-full bg-neutral-100 dark:bg-neutral-800 border-2 border-white dark:border-neutral-950"
                     style={{ width: 96, height: 96 }}
                     resizeMode="cover"
+                    onError={(e) => {
+                        console.log(`[Image Error] MusicianCard failed to load "${profile.avatar_url}":`, e.nativeEvent.error);
+                    }}
                 />
                 {profile.is_friend && (
                     <View className="absolute top-0 right-0 bg-emerald-500 p-1.5 rounded-full border-2 border-white dark:border-neutral-900">

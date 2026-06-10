@@ -21,7 +21,7 @@ export function useThemeColor(
   colorName: keyof typeof Colors.light & keyof typeof Colors.dark
 ) {
   const { colorScheme } = useColorScheme();
-  const theme = colorScheme ?? 'light';
+  const theme = colorScheme === 'dark' ? 'dark' : 'light';
   const colorFromProps = props[theme];
 
   if (colorFromProps) {

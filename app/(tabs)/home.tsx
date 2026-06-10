@@ -43,6 +43,14 @@ export default function HomeScreen() {
       if (error) {
         throw error;
       }
+
+      console.log('--- FETCHED PROFILES FROM DATABASE ---');
+      console.log('Total profiles fetched:', profilesData?.length);
+      profilesData?.forEach((p, idx) => {
+        console.log(`Profile [${idx}] username: "${p.username}", avatar_url: "${p.avatar_url}"`);
+      });
+      console.log('--------------------------------------');
+
       const profilesWithFriendStatus = profilesData.map(p => ({ ...p, is_friend: friendIds.includes(p.id) }));
       setProfiles(profilesWithFriendStatus || []);
     } catch (error) {
